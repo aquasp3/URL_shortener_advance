@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h3 class="text-center">Welcome {{ current_user.username }}</h3>
+
+    <div class="card p-4 mt-4 shadow">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{category}} mt-3">{{msg}}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <label class="form-label">Enter URL:</label>
+            <input type="text" name="original_url" class="form-control" placeholder="https://google.com" required>
+            <button class="btn btn-primary mt-3 w-100">Shorten URL</button>
+        </form>
+
+        {% if short_url %}
+        <hr>
+        <label class="form-label">Short URL:</label>
+        <div class="input-group">
+            <input type="text" id="shortUrl" class="form-control" value="{{ short_url }}" readonly>
+            <button type="button" class="btn btn-success" onclick="copyURL()">Copy</button>
+        </div>
+        {% endif %}
+
+        <a href="/logout" class="btn btn-danger mt-3 w-100">Logout</a>
+    </div>
+
+    <h4 class="mt-5">Your Saved URLs</h4>
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Original URL</th>
+                <th>Short URL</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for url in urls %}
+            <tr>
+                <td><a href="{{ url.original_url }}" target="_blank">{{ url.original_url }}</a></td>
+                <td><a href="/{{ url.short_code }}" target="_blank">{{ request.host_url }}{{ url.short_code }}</a></td>
+                <td>{{ url.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function copyURL(){
+    let copyText = document.getElementById("shortUrl");
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(copyText.value);
+    alert("Copied: " + copyText.value);
+}
+</script>
+
+</body>
+</html>
